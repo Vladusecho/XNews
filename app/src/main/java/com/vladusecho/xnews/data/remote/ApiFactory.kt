@@ -1,6 +1,5 @@
 package com.vladusecho.xnews.data.remote
 
-import com.google.gson.Gson
 import com.vladusecho.xnews.BuildConfig
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -11,8 +10,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 object ApiFactory {
 
     private const val BASE_URL = "https://newsapi.org/v2/"
-    private const val API_KEY = BuildConfig.API_KEY
-
+    private const val API_KEY = BuildConfig.NEWS_API_KEY
 
 
     private val okClient = OkHttpClient.Builder()
@@ -31,6 +29,7 @@ object ApiFactory {
             chain.proceed(requestWithApi)
         }
     }
+
     private val retrofit: Retrofit by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)
