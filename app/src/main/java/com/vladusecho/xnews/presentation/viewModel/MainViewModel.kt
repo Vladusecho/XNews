@@ -7,8 +7,10 @@ import com.vladusecho.xnews.domain.models.Article
 import com.vladusecho.xnews.domain.usecases.LoadSomeMainArticlesUseCase
 import com.vladusecho.xnews.presentation.viewModel.MainState.Content
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -41,76 +43,85 @@ class MainViewModel @Inject constructor(
     private fun loadArticles() {
         Log.d("viewmodel", "work")
         viewModelScope.launch {
-            mainContent.value = mutableListOf()
             _state.value = MainState.Loading
-            val hotArticles = loadSomeMainArticlesUseCase("Россия", 10)
-            mainContent.update { prev ->
-                (prev + MainContent(
-                    title = "Горячие новости",
-                    articles = hotArticles,
-                    isRow = true
-                )) as MutableList<MainContent>
+            try {
+                coroutineScope {
+                    val russiaDeferred = async { loadSomeMainArticlesUseCase("Россия", 10) }
+                    val sportsDeferred = async { loadSomeMainArticlesUseCase("Спорт", 10) }
+                    val businessDeferred = async { loadSomeMainArticlesUseCase("Бизнес", 10) }
+                    val scienceDeferred = async { loadSomeMainArticlesUseCase("Наука", 10) }
+                    val worldDeferred = async { loadSomeMainArticlesUseCase("Новости", 10) }
+                    val russiaNews = russiaDeferred.await()
+                    val sportsNews = sportsDeferred.await()
+                    val businessNews = businessDeferred.await()
+                    val scienceNews = scienceDeferred.await()
+                    val worldNews = worldDeferred.await()
+                    mainContent.value = mutableListOf(
+                        MainContent(
+                            title = "Россия",
+                            articles = russiaNews,
+                            isRow = true
+                        ),
+                        MainContent(
+                            title = "Спорт",
+                            articles = sportsNews,
+                            isRow = false
+                        ),
+                        MainContent(
+                            title = "Бизнес",
+                            articles = businessNews,
+                            isRow = true
+                        ),
+                        MainContent(
+                            title = "Наука",
+                            articles = scienceNews,
+                            isRow = false
+                        ),
+                        MainContent(
+                            title = "Новости",
+                            articles = worldNews,
+                            isInfinityColumn = true
+                        )
+                    )
+                    lastIndex.value = worldNews.lastOrNull()?.id ?: "-1"
+                    _state.value = Content(mainContent.value.filter { it.articles.isNotEmpty() })
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.value = MainState.Error(e.message ?: "Unknown error")
             }
-            _state.value = Content(mainContent.value)
-
-            val politicArticles = loadSomeMainArticlesUseCase("Политика", 4)
-            mainContent.update { prev ->
-                (prev + MainContent(
-                    title = "Политика",
-                    articles = politicArticles
-                )) as MutableList<MainContent>
-            }
-
-            val economicArticles = loadSomeMainArticlesUseCase("Экономика", 4)
-            mainContent.update { prev ->
-                (prev + MainContent(
-                    title = "Экономика",
-                    articles = economicArticles
-                )) as MutableList<MainContent>
-            }
-            _state.value = Content(mainContent.value)
-
-            val scienceArticles = loadSomeMainArticlesUseCase("Наука", 4)
-            mainContent.update { prev ->
-                (prev + MainContent(
-                    title = "Наука",
-                    articles = scienceArticles
-                )) as MutableList<MainContent>
-            }
-            _state.value = Content(mainContent.value)
-
-            val othersArticles = loadSomeMainArticlesUseCase("Новости", 10)
-            mainContent.update { prev ->
-                (prev + MainContent(
-                    title = "Другие новости",
-                    articles = othersArticles,
-                    isInfinityColumn = true
-                )) as MutableList<MainContent>
-            }
-            lastIndex.value = othersArticles.last().id
-            _state.value = Content(mainContent.value)
         }
     }
+
 
     fun processCommand(mainCommand: MainCommand) {
         when (mainCommand) {
             is MainCommand.LoadOthersNews -> {
                 viewModelScope.launch {
-                    if (!isLoadingMore.value) {
-                        Log.d("LaunchedEffect", "view model work")
-                        isLoadingMore.value = true
-                        val othersNews = loadSomeMainArticlesUseCase("Новости", 10, page.value)
-                        mainContent.update { prev ->
-                            (prev + MainContent(
-                                title = "Новости",
-                                articles = othersNews,
-                                isInfinityColumn = true,
-                                isTitleInvisible = true
-                            )) as MutableList<MainContent>
+                    try {
+                        if (!isLoadingMore.value) {
+                            Log.d("LaunchedEffect", "view model work")
+                            isLoadingMore.value = true
+                            val othersNews = loadSomeMainArticlesUseCase("Новости", 10, page.value)
+                            mainContent.update { prev ->
+                                (prev + MainContent(
+                                    title = "Новости",
+                                    articles = othersNews,
+                                    isInfinityColumn = true,
+                                    isTitleInvisible = true
+                                )) as MutableList<MainContent>
+                            }
+                            lastIndex.value = othersNews.lastOrNull()?.id ?: "-1"
+                            _state.value = Content(mainContent.value)
+                            page.value++
+                            isLoadingMore.value = false
                         }
-                        lastIndex.value = othersNews.last().id
-                        _state.value = Content(mainContent.value)
-                        page.value++
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        _state.value = MainState.Error(e.message ?: "Unknown error")
+                    } finally {
                         isLoadingMore.value = false
                     }
                 }
@@ -120,6 +131,7 @@ class MainViewModel @Inject constructor(
                 loadArticles()
                 page.value = 2
                 time.value = System.currentTimeMillis()
+                isLoadingMore.value = false
             }
         }
     }

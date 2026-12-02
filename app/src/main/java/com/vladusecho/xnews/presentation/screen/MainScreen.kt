@@ -307,7 +307,15 @@ fun HomeScreenContent(
                 }
 
                 is MainState.Error -> {
-
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = currentState.error,
+                            color = Color.Red
+                        )
+                    }
                 }
 
                 MainState.Initial -> {
