@@ -47,9 +47,9 @@ class MainViewModel @Inject constructor(
             try {
                 coroutineScope {
                     val russiaDeferred = async { loadSomeMainArticlesUseCase("Россия", 10) }
-                    val sportsDeferred = async { loadSomeMainArticlesUseCase("Спорт", 10) }
-                    val businessDeferred = async { loadSomeMainArticlesUseCase("Бизнес", 10) }
-                    val scienceDeferred = async { loadSomeMainArticlesUseCase("Наука", 10) }
+                    val sportsDeferred = async { loadSomeMainArticlesUseCase("Спорт", 4) }
+                    val businessDeferred = async { loadSomeMainArticlesUseCase("Бизнес", 4) }
+                    val scienceDeferred = async { loadSomeMainArticlesUseCase("Наука", 4) }
                     val worldDeferred = async { loadSomeMainArticlesUseCase("Новости", 10) }
                     val russiaNews = russiaDeferred.await()
                     val sportsNews = sportsDeferred.await()
@@ -115,7 +115,6 @@ class MainViewModel @Inject constructor(
                             lastIndex.value = othersNews.lastOrNull()?.id ?: "-1"
                             _state.value = Content(mainContent.value)
                             page.value++
-                            isLoadingMore.value = false
                         }
                     } catch (e: CancellationException) {
                         throw e
