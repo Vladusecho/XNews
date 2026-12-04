@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
@@ -60,6 +61,10 @@ import com.vladusecho.xnews.presentation.viewModel.MainCommand
 import com.vladusecho.xnews.presentation.viewModel.MainState
 import com.vladusecho.xnews.presentation.viewModel.MainViewModel
 import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -106,17 +111,22 @@ fun HomeScreenContent(
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            val formatter = SimpleDateFormat.getInstance()
+                            val locale = java.util.Locale.forLanguageTag("ru")
+                            val formatter = remember {
+                                DateTimeFormatter.ofPattern("d MMMM yyyy", locale)
+                            }
                             Text(
-                                text = "Explore",
+                                text = "Новости",
                                 fontFamily = HeroFontFamily,
                                 fontWeight = FontWeight.Normal,
                                 color = Color.Black,
                                 fontSize = 19.sp,
                                 lineHeight = 10.sp
                             )
+                            val dateTime = LocalDateTime.ofInstant(
+                                Instant.ofEpochMilli(time), ZoneId.systemDefault())
                             Text(
-                                text = formatter.format(time),
+                                text = formatter.format(dateTime),
                                 fontFamily = HeroFontFamily,
                                 fontWeight = FontWeight.Normal,
                                 color = Color.Black,
@@ -199,7 +209,7 @@ fun HomeScreenContent(
             when (currentState) {
                 is MainState.Content -> {
                     LazyColumn(
-                        state = listState
+                        state = listState,
                     ) {
                         currentState.content.forEach { content ->
                             if (content.isRow) {
@@ -240,7 +250,7 @@ fun HomeScreenContent(
                                 }
                                 items(
                                     items = content.articles,
-                                    key = { article -> article.id }
+                                    key = { article -> "${content.title}_${article.id}" }
                                 ) { article ->
                                     Box(
                                         modifier = Modifier.padding(16.dp)

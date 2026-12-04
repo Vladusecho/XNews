@@ -2,6 +2,8 @@ package com.vladusecho.xnews.presentation.viewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vladusecho.xnews.domain.models.Article
+import com.vladusecho.xnews.domain.usecases.AddToFavouriteUseCase
 import com.vladusecho.xnews.domain.usecases.DeleteFromFavouriteUseCase
 import com.vladusecho.xnews.domain.usecases.LoadFavouriteArticlesFlowUseCase
 import com.vladusecho.xnews.domain.usecases.LoadFavouriteArticlesUseCase
@@ -17,8 +19,8 @@ import javax.inject.Inject
 @HiltViewModel
 class FavouriteViewModel @Inject constructor(
     private val deleteFromFavouriteUseCase: DeleteFromFavouriteUseCase,
-    private val loadFavouriteArticlesUseCase: LoadFavouriteArticlesUseCase,
-    private val loadFavouriteArticlesFlowUseCase: LoadFavouriteArticlesFlowUseCase
+    private val loadFavouriteArticlesFlowUseCase: LoadFavouriteArticlesFlowUseCase,
+    private val addToFavouriteUseCase: AddToFavouriteUseCase,
 ) : ViewModel() {
 
     val state: StateFlow<FavouriteState> = loadFavouriteArticlesFlowUseCase()
@@ -31,11 +33,25 @@ class FavouriteViewModel @Inject constructor(
             initialValue = FavouriteState.Initial
         )
 
+    val favouritesIds: StateFlow<Set<String>> = loadFavouriteArticlesFlowUseCase()
+        .map {
+            articles -> articles.map { it.id }.toSet()
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptySet()
+        )
+
     fun processCommand(command: FavouriteCommand) {
         when (command) {
-            is FavouriteCommand.DeleteFromFavourite -> {
+            is FavouriteCommand.ToggleFavourite -> {
                 viewModelScope.launch {
-                    deleteFromFavouriteUseCase(command.articleId)
+                    if (favouritesIds.value.contains(command.article.id)) {
+                        deleteFromFavouriteUseCase(command.article.id)
+                    } else {
+                        addToFavouriteUseCase(command.article)
+                    }
                 }
             }
         }
@@ -43,5 +59,5 @@ class FavouriteViewModel @Inject constructor(
 }
 
 sealed interface FavouriteCommand {
-    data class DeleteFromFavourite(val articleId: String) : FavouriteCommand
+    data class ToggleFavourite(val article: Article) : FavouriteCommand
 }
