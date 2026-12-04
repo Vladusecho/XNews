@@ -14,7 +14,7 @@ interface ArticlesRepository {
 
     suspend fun addToFavourite(article: Article)
 
-    suspend fun deleteFromFavourite(articleId: Int)
+    suspend fun deleteFromFavourite(articleId: String)
 
     suspend fun checkDuplicates(): List<String>
 }

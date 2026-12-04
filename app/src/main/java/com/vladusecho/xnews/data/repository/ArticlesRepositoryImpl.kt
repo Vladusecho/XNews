@@ -40,7 +40,7 @@ class ArticlesRepositoryImpl @Inject constructor(
         dao.addToFavourite(article.mapperArticleToArticleModel())
     }
 
-    override suspend fun deleteFromFavourite(articleId: Int) {
+    override suspend fun deleteFromFavourite(articleId: String) {
         dao.deleteFromFavourite(articleId)
     }
 

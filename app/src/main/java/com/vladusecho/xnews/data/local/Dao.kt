@@ -14,7 +14,7 @@ interface Dao {
     suspend fun addToFavourite(articleModel: ArticleModel)
 
     @Query("DELETE FROM favourite_articles WHERE id=:id")
-    suspend fun deleteFromFavourite(id: Int)
+    suspend fun deleteFromFavourite(id: String)
 
     @Query("SELECT * FROM favourite_articles")
     fun getFavouriteArticles(): List<ArticleModel>

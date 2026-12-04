@@ -92,10 +92,12 @@ fun Article(
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(5.dp))
-                Text(
-                    text = article.description,
-                    fontWeight = FontWeight.Light
-                )
+                article.description?.let {
+                    Text(
+                        text = it,
+                        fontWeight = FontWeight.Light
+                    )
+                }
                 Spacer(modifier = Modifier.height(15.dp))
             }
         }

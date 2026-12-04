@@ -42,7 +42,9 @@ interface DataModule {
                 context = context,
                 klass = FavouriteDatabase::class.java,
                 "FavouriteDB"
-            ).build()
+            )
+                .fallbackToDestructiveMigration(dropAllTables = true)
+                .build()
         }
 
         @Provides

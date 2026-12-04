@@ -69,16 +69,18 @@ fun SecondaryArticleCard(
                     lineHeight = 16.sp
                 )
                 Spacer(modifier.height(8.dp))
-                Text(
-                    text = article.description,
-                    fontFamily = HeroFontFamily,
-                    fontWeight = FontWeight.Normal,
-                    color = Color(0xff565E6E),
-                    fontSize = 10.sp,
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis,
-                    lineHeight = 12.sp
-                )
+                article.description?.let {
+                    Text(
+                        text = it,
+                        fontFamily = HeroFontFamily,
+                        fontWeight = FontWeight.Normal,
+                        color = Color(0xff565E6E),
+                        fontSize = 10.sp,
+                        maxLines = 4,
+                        overflow = TextOverflow.Ellipsis,
+                        lineHeight = 12.sp
+                    )
+                }
                 Spacer(modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
