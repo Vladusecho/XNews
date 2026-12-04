@@ -4,6 +4,9 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vladusecho.xnews.domain.models.Article
+import com.vladusecho.xnews.domain.usecases.AddToFavouriteUseCase
+import com.vladusecho.xnews.domain.usecases.DeleteFromFavouriteUseCase
+import com.vladusecho.xnews.domain.usecases.LoadFavouriteArticlesFlowUseCase
 import com.vladusecho.xnews.domain.usecases.LoadSomeMainArticlesUseCase
 import com.vladusecho.xnews.presentation.viewModel.MainState.Content
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -12,7 +15,11 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -20,7 +27,10 @@ import javax.inject.Inject
 @OptIn(FlowPreview::class)
 @HiltViewModel
 class MainViewModel @Inject constructor(
-    private val loadSomeMainArticlesUseCase: LoadSomeMainArticlesUseCase
+    private val loadSomeMainArticlesUseCase: LoadSomeMainArticlesUseCase,
+    private val loadFavouriteArticlesFlowUseCase: LoadFavouriteArticlesFlowUseCase,
+    private val addToFavouriteUseCase: AddToFavouriteUseCase,
+    private val deleteFromFavouriteUseCase: DeleteFromFavouriteUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<MainState>(MainState.Initial)
@@ -39,6 +49,16 @@ class MainViewModel @Inject constructor(
     init {
         loadArticles()
     }
+
+    val favouritesIds: StateFlow<Set<String>> = loadFavouriteArticlesFlowUseCase()
+        .map { articles ->
+            articles.map { it.id }.toSet()
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptySet()
+        )
 
     private fun loadArticles() {
         Log.d("viewmodel", "work")
@@ -126,6 +146,16 @@ class MainViewModel @Inject constructor(
                 }
             }
 
+            is MainCommand.ToggleFavourite -> {
+                viewModelScope.launch {
+                    if (favouritesIds.value.contains(mainCommand.article.id)) {
+                        deleteFromFavouriteUseCase(mainCommand.article.id)
+                    } else {
+                        addToFavouriteUseCase(mainCommand.article)
+                    }
+                }
+            }
+
             MainCommand.RefreshNews -> {
                 loadArticles()
                 page.value = 2
@@ -141,6 +171,8 @@ sealed interface MainCommand {
     data object LoadOthersNews : MainCommand
 
     data object RefreshNews : MainCommand
+
+    data class ToggleFavourite(val article: Article) : MainCommand
 }
 
 sealed interface MainState {

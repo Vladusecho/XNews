@@ -33,31 +33,11 @@ class FavouriteViewModel @Inject constructor(
             initialValue = FavouriteState.Initial
         )
 
-    val favouritesIds: StateFlow<Set<String>> = loadFavouriteArticlesFlowUseCase()
-        .map {
-            articles -> articles.map { it.id }.toSet()
-        }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = emptySet()
-        )
 
     fun processCommand(command: FavouriteCommand) {
-        when (command) {
-            is FavouriteCommand.ToggleFavourite -> {
-                viewModelScope.launch {
-                    if (favouritesIds.value.contains(command.article.id)) {
-                        deleteFromFavouriteUseCase(command.article.id)
-                    } else {
-                        addToFavouriteUseCase(command.article)
-                    }
-                }
-            }
-        }
+
     }
 }
 
 sealed interface FavouriteCommand {
-    data class ToggleFavourite(val article: Article) : FavouriteCommand
 }

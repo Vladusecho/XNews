@@ -84,6 +84,8 @@ fun HomeScreenContent(
 
     val time by viewModel.time.collectAsState()
 
+    val favouritesIds = viewModel.favouritesIds.collectAsState().value
+
     val lastArticleKey = remember(lastId) {
         Log.d(
             "LaunchedEffect",
@@ -233,6 +235,14 @@ fun HomeScreenContent(
                                                 modifier = Modifier,
                                                 onArticleClick = {
                                                     showArticleInBrowser(article, context)
+                                                },
+                                                isFavourite = favouritesIds.contains(
+                                                    article.id
+                                                ),
+                                                onToggleFavourite = {
+                                                    viewModel.processCommand(
+                                                        MainCommand.ToggleFavourite(it)
+                                                    )
                                                 }
                                             )
                                         }

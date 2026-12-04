@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vladusecho.xnews.R
 import com.vladusecho.xnews.presentation.customSnackbar.MySnackbarHost
 import com.vladusecho.xnews.presentation.model.HeroFontFamily
+import com.vladusecho.xnews.presentation.model.SecondaryArticleCard
 import com.vladusecho.xnews.presentation.mySwiper.MySwiper
 import com.vladusecho.xnews.presentation.mySwiper.SwipeActionType
 import com.vladusecho.xnews.presentation.state.FavouriteState
@@ -174,12 +175,13 @@ fun FavouriteScreen(
 
                         items(
                             items = currentState.articles,
-                            key = { it.id })
+                            key = { it.id }
+                        )
                         {
-                            Box(
-                                modifier = Modifier.animateItem()
-                            ) {
-                            }
+                            SecondaryArticleCard(
+                                article = it,
+                                onArticleClick = {}
+                            )
                         }
                     }
                 }
