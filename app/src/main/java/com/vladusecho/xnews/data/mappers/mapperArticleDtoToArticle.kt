@@ -6,7 +6,7 @@ import java.util.UUID
 
 fun mapperArticleDtoToArticle(articleDto: ArticleDto) =
     Article(
-        id = UUID.randomUUID().toString(),
+        id = articleDto.url,
         author = articleDto.author,
         title = articleDto.title,
         description = articleDto.description,

@@ -49,7 +49,7 @@ class TestRepositoryImpl @Inject constructor(
         TODO("Not yet implemented")
     }
 
-    override suspend fun deleteFromFavourite(articleId: Int) {
+    override suspend fun deleteFromFavourite(articleId: String) {
         TODO("Not yet implemented")
     }
 

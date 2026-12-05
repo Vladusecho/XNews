@@ -1,3 +1,6 @@
+import com.android.build.api.variant.BuildConfigField
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.ksp)
@@ -27,9 +30,6 @@ android {
                 "proguard-rules.pro"
             )
         }
-        debug {
-            buildConfigField("String", "API_KEY", "\"c73dee82a6054bff84ea6fca21c9c65c\"")
-        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -39,6 +39,25 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+}
+
+androidComponents {
+
+    val localProps = Properties().apply {
+        val file = rootProject.file("local.properties")
+        if (file.exists()) {
+            file.inputStream().use(::load)
+        }
+    }
+
+    val key = localProps.getProperty("NEWS_API_KEY") ?: ""
+
+    onVariants { variant ->
+        variant.buildConfigFields?.put(
+            "NEWS_API_KEY",
+            BuildConfigField("String", "\"$key\"", "Api key for XNews")
+        )
     }
 }
 
