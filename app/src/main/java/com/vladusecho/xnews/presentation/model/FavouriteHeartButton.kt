@@ -22,6 +22,9 @@ fun FavouriteHeartButton(
     isFavourite: Boolean,
     article: Article,
     size: Int = 20,
+    favouriteColor: Color = Color.Red,
+    notFavouriteColor: Color = Color.White,
+    backgroundColor: Color = Color.Black.copy(alpha = 0.9f),
     onToggleFavourite: (Article) -> Unit
 )
 {
@@ -31,9 +34,9 @@ fun FavouriteHeartButton(
         ImageVector.vectorResource(R.drawable.ic_empty_heart)
     }
     val tint = if (isFavourite) {
-        Color.Unspecified
+        favouriteColor
     } else {
-        Color.White
+        notFavouriteColor
     }
     Icon(
         imageVector = imageVector,
@@ -44,7 +47,7 @@ fun FavouriteHeartButton(
             .clickable {
                 onToggleFavourite(article)
             }
-            .background(Color.Black.copy(alpha = 0.9f))
+            .background(backgroundColor)
             .padding(4.dp)
             .size(size.dp)
     )

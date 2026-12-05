@@ -117,7 +117,7 @@ fun FavouriteScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.onSecondary)
+                .background(Color.White)
                 .padding(top = paddingValues.calculateTopPadding())
                 .border(BorderStroke(0.5.dp, MaterialTheme.colorScheme.onSecondary))
         ) {

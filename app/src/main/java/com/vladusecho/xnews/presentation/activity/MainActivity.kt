@@ -60,9 +60,14 @@ class MainActivity : ComponentActivity() {
 
                 Scaffold(
                     bottomBar = {
-                        XNewsNavigationBar(
-                            navController = navController
-                        )
+                        val navBackStackEntry = navController.currentBackStackEntryAsState().value
+                        val showBottomBar =
+                            navBackStackEntry?.destination?.hasRoute<Screen.ArticleDetails>() != true
+                        if (showBottomBar) {
+                            XNewsNavigationBar(
+                                navController = navController
+                            )
+                        }
                     }
                 ) { paddingValues ->
                     Box(
@@ -146,7 +151,8 @@ fun XNewsNavigationBar(
                             }),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    val currentRoute = navBackStackEntry?.destination?.hasRoute(navItem.screen::class) == true
+                    val currentRoute =
+                        navBackStackEntry?.destination?.hasRoute(navItem.screen::class) == true
                     Icon(
                         modifier = Modifier.size(24.dp),
                         painter = icon,

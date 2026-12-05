@@ -1,5 +1,6 @@
 package com.vladusecho.xnews.presentation.navigation
 
+import com.vladusecho.xnews.domain.models.Article
 import kotlinx.serialization.Serializable
 
 sealed interface Screen {
@@ -21,13 +22,6 @@ sealed interface Screen {
 
     @Serializable
     data class ArticleDetails(
-        val id: String,
-        val author: String?,
-        val title: String,
-        val description: String?,
-        val url: String,
-        val urlToImage: String?,
-        val publishedAt: Long,
-        val source: String?
+        val article: Article
     ) : Screen
 }
