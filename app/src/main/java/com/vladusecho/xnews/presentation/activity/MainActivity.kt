@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -132,7 +133,7 @@ fun XNewsNavigationBar(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
                             onClick = {
-                                navController.navigate(navItem.screen.route) {
+                                navController.navigate(navItem.screen) {
                                     // only one copy of screen we can use
                                     popUpTo(navController.graph.findStartDestination().id) {
                                         saveState = true
@@ -145,17 +146,18 @@ fun XNewsNavigationBar(
                             }),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
+                    val currentRoute = navBackStackEntry?.destination?.hasRoute(navItem.screen::class) == true
                     Icon(
                         modifier = Modifier.size(24.dp),
                         painter = icon,
                         contentDescription = "",
-                        tint = if (currentRoute == navItem.screen.route) Color(0xffA41016) else Color.Black
+                        tint = if (currentRoute) Color(0xffA41016) else Color.Black
                     )
                     Text(
                         text = navItem.title,
-                        color = if (currentRoute == navItem.screen.route) Color(0xffA41016) else Color.Black,
+                        color = if (currentRoute) Color(0xffA41016) else Color.Black,
                         fontFamily = HeroFontFamily,
-                        fontWeight = if (currentRoute == navItem.screen.route) FontWeight.Bold else FontWeight.W500,
+                        fontWeight = if (currentRoute) FontWeight.Bold else FontWeight.W500,
                         fontSize = 12.sp
                     )
                 }

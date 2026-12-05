@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vladusecho.xnews.domain.models.Article
 import com.vladusecho.xnews.presentation.model.HeroFontFamily
 import com.vladusecho.xnews.presentation.model.SecondaryArticleCard
 import com.vladusecho.xnews.presentation.state.FavouriteState
@@ -39,7 +40,8 @@ import com.vladusecho.xnews.presentation.viewModel.FavouriteViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FavouriteScreen(
-    viewModel: FavouriteViewModel = hiltViewModel()
+    viewModel: FavouriteViewModel = hiltViewModel(),
+    onArticleClick: (Article) -> Unit
 ) {
     val context = LocalContext.current
 

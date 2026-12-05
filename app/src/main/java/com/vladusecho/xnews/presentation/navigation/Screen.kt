@@ -1,20 +1,33 @@
 package com.vladusecho.xnews.presentation.navigation
 
-sealed class Screen(
-    val route: String
-) {
+import kotlinx.serialization.Serializable
 
-    object Home: Screen(ROUTE_HOME)
+sealed interface Screen {
 
-    object Favorite: Screen(ROUTE_FAVORITE)
-    object Settings: Screen(ROUTE_SETTINGS)
-    object Profile: Screen(ROUTE_PROFILE)
+    @Serializable
+    object Home : Screen
 
+    @Serializable
 
-    companion object {
-        const val ROUTE_HOME = "home"
-        const val ROUTE_FAVORITE = "favorite"
-        const val ROUTE_SETTINGS = "settings"
-        const val ROUTE_PROFILE = "profile"
-    }
+    object Favorite : Screen
+
+    @Serializable
+
+    object Settings : Screen
+
+    @Serializable
+
+    object Profile : Screen
+
+    @Serializable
+    data class ArticleDetails(
+        val id: String,
+        val author: String?,
+        val title: String,
+        val description: String?,
+        val url: String,
+        val urlToImage: String?,
+        val publishedAt: Long,
+        val source: String?
+    ) : Screen
 }

@@ -71,7 +71,8 @@ import java.time.format.DateTimeFormatter
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreenContent(
-    viewModel: MainViewModel = hiltViewModel()
+    viewModel: MainViewModel = hiltViewModel(),
+    onArticleClick: (Article) -> Unit
 ) {
     val screenState = viewModel.state.collectAsStateWithLifecycle(MainState.Initial)
     val currentState = screenState.value
@@ -236,7 +237,7 @@ fun HomeScreenContent(
                                                 article = article,
                                                 modifier = Modifier,
                                                 onArticleClick = {
-                                                    showArticleInBrowser(article, context)
+                                                    onArticleClick(article)
                                                 },
                                                 isFavourite = favouritesIds.value.contains(
                                                     article.id
@@ -270,7 +271,7 @@ fun HomeScreenContent(
                                         SecondaryArticleCard(
                                             article = article,
                                             onArticleClick = {
-                                                showArticleInBrowser(article, context)
+                                                onArticleClick(article)
                                             },
                                             isFavourite = favouritesIds.value.contains(
                                                 article.id
@@ -294,7 +295,7 @@ fun HomeScreenContent(
                                     MainArticleCard(
                                         article = content.articles.first(),
                                         onArticleClick = {
-                                            showArticleInBrowser(content.articles.first(), context)
+                                            onArticleClick(content.articles.first())
                                         },
                                         isFavourite = favouritesIds.value.contains(
                                             content.articles.first().id
@@ -317,7 +318,7 @@ fun HomeScreenContent(
                                             SecondaryArticleCard(
                                                 article = article,
                                                 onArticleClick = {
-                                                    showArticleInBrowser(article, context)
+                                                    onArticleClick(article)
                                                 },
                                                 isFavourite = favouritesIds.value.contains(
                                                     article.id

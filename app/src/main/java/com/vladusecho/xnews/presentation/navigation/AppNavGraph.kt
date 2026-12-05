@@ -17,7 +17,7 @@ fun AppNavGraph(
 
     NavHost(
         navHostController,
-        startDestination = Screen.Home.route,
+        startDestination = Screen.Home,
         enterTransition = {
             fadeIn(animationSpec = tween(durationMillis = 0))
         },
@@ -26,11 +26,22 @@ fun AppNavGraph(
         }
     ) {
 
-        composable(Screen.Favorite.route) {
-            FavouriteScreen()
+        composable<Screen.Favorite> {
+            FavouriteScreen(
+                onArticleClick = {
+
+                }
+            )
         }
-        composable(Screen.Home.route) {
-            HomeScreenContent()
+        composable<Screen.Home> {
+            HomeScreenContent(
+                onArticleClick = {
+
+                }
+            )
+        }
+        composable<Screen.ArticleDetails> {
+
         }
     }
 
