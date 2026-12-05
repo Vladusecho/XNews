@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,13 +24,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.vladusecho.xnews.R
 import com.vladusecho.xnews.data.mappers.toArticleDateFormat
 import com.vladusecho.xnews.domain.models.Article
 import com.vladusecho.xnews.presentation.state.ImgState
@@ -39,6 +44,8 @@ import java.text.SimpleDateFormat
 fun SecondaryArticleCard(
     modifier: Modifier = Modifier,
     article: Article,
+    isFavourite: Boolean,
+    onToggleFavourite: (Article) -> Unit,
     onArticleClick: (String) -> Unit
 ) {
     var isLoading: ImgState by remember { mutableStateOf(ImgState.Initial) }
@@ -121,22 +128,36 @@ fun SecondaryArticleCard(
                         isLoading = ImgState.Error
                     }
                 )
-                Box(
-                    modifier = Modifier
-                        .padding(8.dp)
-                        .clip(RoundedCornerShape(20))
-                        .background(Color.Black.copy(alpha = 0.6f))
-                        .padding(horizontal = 16.dp)
-                ) {
-                    Text(
-                        text = article.source ?: "",
-                        fontFamily = HeroFontFamily,
-                        fontWeight = FontWeight.Normal,
-                        color = Color.White,
-                        fontSize = 12.sp
-                    )
+                if (article.source != null) {
+                    Box(
+                        modifier = Modifier
+                            .padding(8.dp)
+                            .clip(RoundedCornerShape(20))
+                            .background(Color.Black.copy(alpha = 0.9f))
+                            .padding(horizontal = 16.dp)
+                    ) {
+                        Text(
+                            text = article.source,
+                            fontFamily = HeroFontFamily,
+                            fontWeight = FontWeight.Normal,
+                            color = Color.White,
+                            fontSize = 12.sp
+                        )
+                    }
                 }
             }
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxSize(),
+            contentAlignment = Alignment.TopEnd
+        ) {
+            FavouriteHeartButton(
+                modifier = Modifier.padding(8.dp),
+                isFavourite = isFavourite,
+                article = article,
+                onToggleFavourite = onToggleFavourite
+            )
         }
     }
 }
@@ -157,8 +178,11 @@ private fun SecondaryArticleCardPreview() {
                 "https://icdn.lenta.ru/images/2026/03/08/18/20260308182707822/share_c71d67a04bbed4fc20fa304e0741f7f1.jpg",
                 "2026-03-08T15:27:07Z".toArticleDateFormat(),
                 source = "Lenta"
-            )
-        ) {}
+            ),
+            isFavourite = false,
+            onToggleFavourite = {},
+            onArticleClick = {}
+        )
     }
 }
 

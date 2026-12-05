@@ -83,7 +83,7 @@ fun HotArticleCard(
                 modifier = Modifier
                     .padding(8.dp)
                     .clip(RoundedCornerShape(20))
-                    .background(Color.Black.copy(alpha = 0.4f))
+                    .background(Color.Black.copy(alpha = 0.9f))
                     .padding(horizontal = 16.dp)
             ) {
                 Text(
@@ -94,30 +94,11 @@ fun HotArticleCard(
                     fontSize = 12.sp
                 )
             }
-
-            val imageVector = if (isFavourite) {
-                ImageVector.vectorResource(R.drawable.ic_heart)
-            } else {
-                ImageVector.vectorResource(R.drawable.ic_empty_heart)
-            }
-            val tint = if (isFavourite) {
-                Color.Unspecified
-            } else {
-                Color.White
-            }
-            Icon(
-                imageVector = imageVector,
-                contentDescription = "bookmark icon",
-                tint = tint,
-                modifier = Modifier
-                    .padding(8.dp)
-                    .clip(RoundedCornerShape(20))
-                    .clickable {
-                        onToggleFavourite(article)
-                    }
-                    .background(Color.Black.copy(alpha = 0.4f))
-                    .padding(4.dp)
-                    .size(20.dp)
+            FavouriteHeartButton(
+                modifier = Modifier.padding(8.dp),
+                isFavourite = isFavourite,
+                article = article,
+                onToggleFavourite = onToggleFavourite
             )
         }
         Box(

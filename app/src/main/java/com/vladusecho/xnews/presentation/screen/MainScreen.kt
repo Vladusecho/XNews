@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vladusecho.xnews.R
 import com.vladusecho.xnews.domain.models.Article
 import com.vladusecho.xnews.presentation.customSnackbar.MySnackbarHost
@@ -57,6 +58,7 @@ import com.vladusecho.xnews.presentation.model.HeroFontFamily
 import com.vladusecho.xnews.presentation.model.HotArticleCard
 import com.vladusecho.xnews.presentation.model.MainArticleCard
 import com.vladusecho.xnews.presentation.model.SecondaryArticleCard
+import com.vladusecho.xnews.presentation.utils.showArticleInBrowser
 import com.vladusecho.xnews.presentation.viewModel.MainCommand
 import com.vladusecho.xnews.presentation.viewModel.MainState
 import com.vladusecho.xnews.presentation.viewModel.MainViewModel
@@ -71,7 +73,7 @@ import java.time.format.DateTimeFormatter
 fun HomeScreenContent(
     viewModel: MainViewModel = hiltViewModel()
 ) {
-    val screenState = viewModel.state.collectAsState(MainState.Initial)
+    val screenState = viewModel.state.collectAsStateWithLifecycle(MainState.Initial)
     val currentState = screenState.value
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -80,11 +82,11 @@ fun HomeScreenContent(
 
     val listState = rememberLazyListState()
 
-    val lastId by viewModel.lastIndex.collectAsState()
+    val lastId by viewModel.lastIndex.collectAsStateWithLifecycle()
 
-    val time by viewModel.time.collectAsState()
+    val time by viewModel.time.collectAsStateWithLifecycle()
 
-    val favouritesIds = viewModel.favouritesIds.collectAsState().value
+    val favouritesIds = viewModel.favouritesIds.collectAsStateWithLifecycle()
 
     val lastArticleKey = remember(lastId) {
         Log.d(
@@ -236,7 +238,7 @@ fun HomeScreenContent(
                                                 onArticleClick = {
                                                     showArticleInBrowser(article, context)
                                                 },
-                                                isFavourite = favouritesIds.contains(
+                                                isFavourite = favouritesIds.value.contains(
                                                     article.id
                                                 ),
                                                 onToggleFavourite = {
@@ -269,6 +271,14 @@ fun HomeScreenContent(
                                             article = article,
                                             onArticleClick = {
                                                 showArticleInBrowser(article, context)
+                                            },
+                                            isFavourite = favouritesIds.value.contains(
+                                                article.id
+                                            ),
+                                            onToggleFavourite = {
+                                                viewModel.processCommand(
+                                                    MainCommand.ToggleFavourite(it)
+                                                )
                                             }
                                         )
                                     }
@@ -285,7 +295,16 @@ fun HomeScreenContent(
                                         article = content.articles.first(),
                                         onArticleClick = {
                                             showArticleInBrowser(content.articles.first(), context)
+                                        },
+                                        isFavourite = favouritesIds.value.contains(
+                                            content.articles.first().id
+                                        ),
+                                        onToggleFavourite = {
+                                            viewModel.processCommand(
+                                                MainCommand.ToggleFavourite(it)
+                                            )
                                         }
+
                                     )
                                 }
                                 content.articles.takeLast(3).forEachIndexed { index, article ->
@@ -299,6 +318,14 @@ fun HomeScreenContent(
                                                 article = article,
                                                 onArticleClick = {
                                                     showArticleInBrowser(article, context)
+                                                },
+                                                isFavourite = favouritesIds.value.contains(
+                                                    article.id
+                                                ),
+                                                onToggleFavourite = {
+                                                    viewModel.processCommand(
+                                                        MainCommand.ToggleFavourite(it)
+                                                    )
                                                 }
                                             )
                                         }
@@ -425,14 +452,4 @@ fun TopicLabel(
             )
         }
     }
-}
-
-private fun showArticleInBrowser(
-    article: Article,
-    context: Context
-) {
-    val intent = Intent(Intent.ACTION_VIEW).apply {
-        data = article.url.toUri()
-    }
-    context.startActivity(intent)
 }
